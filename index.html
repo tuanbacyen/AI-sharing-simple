@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI & Năng Suất Làm Việc — 10KN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        :root{--orange:#E85D26;--orange-2:#D04E1F;--orange-light:#FFF3E6;--bg:#FFFAF5;--dark:#1a1a2e;--dark-2:#2D3436;--gray:#636E72;--white:#fff;--green:#00B894;--blue:#0984E3;--red:#E17055;--purple:#6C5CE7;--cream:#FFF8F0;}
+        body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--dark);overflow:hidden;height:100vh;}
+
+        /* === SLIDE SYSTEM === */
+        #slides{height:100vh;width:100vw;position:relative;}
+        .slide{
+            position:absolute;top:0;left:0;width:100vw;height:100vh;
+            display:flex;align-items:center;justify-content:center;
+            padding:30px 40px;opacity:0;pointer-events:none;
+            transition:opacity 0.4s ease;
+        }
+        .slide.active{opacity:1;pointer-events:all;}
+        .slide-inner{max-width:1200px;width:100%;}
+
+        .slide-accent{background:linear-gradient(135deg,#FFE4D0,#FFD5B8);color:var(--dark);}
+        .slide-accent h1,.slide-accent h2,.slide-accent p,.slide-accent li,.slide-accent code{color:var(--dark);}
+        .slide-accent .orange{color:var(--orange);}
+
+        /* === NAV === */
+        #nav{
+            position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+            display:flex;align-items:center;gap:16px;z-index:100;
+            background:rgba(255,255,255,0.95);padding:10px 20px;border-radius:30px;
+            box-shadow:0 4px 20px rgba(0,0,0,0.1);backdrop-filter:blur(10px);
+        }
+        #nav button{
+            background:var(--orange);color:white;border:none;width:40px;height:40px;
+            border-radius:50%;font-size:1.2em;cursor:pointer;font-family:inherit;
+            display:flex;align-items:center;justify-content:center;
+            transition:transform 0.2s;
+        }
+        #nav button:hover{transform:scale(1.1);}
+        #nav button:disabled{opacity:0.3;cursor:default;transform:none;}
+        #counter{font-size:0.85em;color:var(--gray);font-weight:600;min-width:60px;text-align:center;}
+        #progress{position:fixed;top:0;left:0;height:4px;background:linear-gradient(90deg,var(--orange),var(--orange-2));transition:width 0.4s;z-index:100;}
+
+        /* === TYPOGRAPHY === */
+        h1{font-size:3.2em;font-weight:900;letter-spacing:-0.03em;line-height:1.1;}
+        h2{font-size:2.1em;font-weight:800;letter-spacing:-0.02em;margin-bottom:0.5em;}
+        h3{font-size:1.1em;font-weight:700;color:var(--orange);margin-bottom:0.3em;}
+        p{color:var(--dark-2);margin-bottom:0.8em;line-height:1.7;}
+        li{color:var(--gray);margin-bottom:0.3em;line-height:1.6;}
+        strong{color:var(--dark);}
+        .orange{color:var(--orange);}
+        a{color:var(--orange);font-weight:600;text-decoration:none;}
+        a:hover{text-decoration:underline;}
+        .slide-accent a{color:var(--orange);text-decoration:underline;}
+
+        /* === COMPONENTS === */
+        .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1em;margin:1em 0;}
+        .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1em;margin:1em 0;}
+        .card{background:var(--white);border-radius:16px;padding:1.2em;box-shadow:0 2px 12px rgba(0,0,0,0.05);border:1px solid rgba(232,93,38,0.08);}
+        .card-accent{background:linear-gradient(135deg,var(--dark),var(--dark-2));color:var(--cream);border:none;}
+        .card-accent h3,.card-accent p,.card-accent li,.card-accent strong{color:var(--cream);}
+        .card-accent h3{color:var(--orange);}
+        .emoji{font-size:2.2em;display:block;margin-bottom:0.2em;}
+        .emoji-big{font-size:4em;}
+        pre{background:var(--dark);color:#f8f8f2;border-radius:12px;padding:1em;overflow-x:auto;font-size:0.82em;margin:0.8em 0;border:2px solid var(--orange-light);}
+        code{font-family:'JetBrains Mono',monospace;}
+        code:not(pre code){background:var(--orange-light);color:var(--orange);padding:0.1em 0.4em;border-radius:4px;font-size:0.9em;font-weight:600;}
+        .callout{background:var(--orange-light);border-left:4px solid var(--orange);border-radius:0 12px 12px 0;padding:0.8em 1.2em;margin:1em 0;}
+        .pill{display:inline-block;background:linear-gradient(135deg,var(--orange),var(--orange-2));color:white;padding:0.15em 0.7em;border-radius:20px;font-size:0.75em;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.5em;}
+        .demo-pill{background:linear-gradient(135deg,var(--red),#E84393);}
+        .flow{display:flex;align-items:center;gap:0.5em;flex-wrap:wrap;justify-content:center;margin:1em 0;}
+        .flow-item{background:var(--white);border:2px solid var(--orange-light);border-radius:12px;padding:0.4em 0.8em;font-weight:600;font-size:0.85em;}
+        .flow-item.active{background:linear-gradient(135deg,var(--orange),var(--orange-2));color:white;border-color:var(--orange);}
+        .flow-arrow{font-size:1.3em;color:var(--orange);}
+        table{width:100%;border-collapse:separate;border-spacing:0;border-radius:12px;overflow:hidden;margin:1em 0;box-shadow:0 2px 8px rgba(0,0,0,0.05);}
+        th{background:linear-gradient(135deg,var(--orange),var(--orange-2));color:white;padding:0.6em 1em;text-align:left;font-weight:700;font-size:0.95em;}
+        td{background:white;padding:0.5em 1em;border-bottom:1px solid #f0f0f0;font-size:0.95em;}
+        .dept{text-align:center;border-top:4px solid var(--orange);}
+        .step-num{font-size:6em;font-weight:900;line-height:1;background:linear-gradient(135deg,var(--orange),var(--orange-2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;opacity:0.15;}
+        .step-num-light{-webkit-text-fill-color:rgba(232,93,38,0.1);}
+        small{font-size:0.8em;color:var(--gray);}
+    </style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<div id="slides">
+
+<!-- 0: TITLE -->
+<div class="slide slide-accent active">
+    <div style="text-align:center;">
+        <p style="font-size:4em;margin-bottom:0.1em;">🤖</p>
+        <h1>AI & Năng Suất<br>Làm Việc</h1>
+        <p style="font-size:1.2em;opacity:0.85;margin-top:0.5em;">Giới thiệu & Demo trực tiếp</p>
+        <p style="opacity:0.45;margin-top:2em;font-size:0.95em;">PAT · 10KN · June 2026</p>
+    </div>
+</div>
+
+<!-- 1: AGENDA -->
+<div class="slide">
+    <div class="slide-inner">
+        <h2>Nội dung</h2>
+        <div class="grid-3">
+            <div class="card" style="text-align:center;"><span class="emoji">🛡️</span><h3>1. Rules</h3></div>
+            <div class="card" style="text-align:center;"><span class="emoji">🎯</span><h3>2. Skills</h3></div>
+            <div class="card" style="text-align:center;"><span class="emoji">🔌</span><h3>3. MCP</h3></div>
+            <div class="card" style="text-align:center;"><span class="emoji">🤖</span><h3>4. Agents</h3></div>
+            <div class="card" style="text-align:center;"><span class="emoji">⚡</span><h3>5. Hooks</h3></div>
+            <div class="card" style="text-align:center;"><span class="emoji">🛠️</span><h3>Tooling</h3></div>
+        </div>
+    </div>
+</div>
+
+<!-- 2: CURRENT AI USAGE -->
+<div class="slide">
+    <div class="slide-inner">
+        <h2>Cách phần lớn mọi người <span class="orange">sử dụng AI</span> hiện tại</h2>
+        <div class="flow">
+            <div class="flow-item active">Mở ChatGPT</div><span class="flow-arrow">→</span>
+            <div class="flow-item active">Hỏi 1 câu</div><span class="flow-arrow">→</span>
+            <div class="flow-item active">Copy kết quả</div><span class="flow-arrow">→</span>
+            <div class="flow-item active">Paste</div>
+        </div>
+        <div class="grid-2" style="margin-top:1.2em;">
+            <div class="card" style="border-top:4px solid var(--green);">
+                <h3 style="color:var(--green);">Điểm tốt</h3>
+                <ul>
+                    <li><strong>Nhanh</strong> — cần gì hỏi đó</li>
+                    <li><strong>Tiện</strong> — phù hợp hỏi nhanh, tra cứu</li>
+                    <li><strong>Dễ tiếp cận</strong> — ai cũng dùng được</li>
+                </ul>
+            </div>
+            <div class="card" style="border-top:4px solid var(--red);">
+                <h3 style="color:var(--red);">Điểm chưa tốt</h3>
+                <ul>
+                    <li><strong>Không nhớ</strong> — mỗi lần quên sạch</li>
+                    <li><strong>Thao tác phức tạp</strong> — chuyển tab, copy paste liên tục</li>
+                    <li><strong>Tự tay ghép kết quả</strong> — tốn thời gian chỉnh sửa</li>
+                </ul>
+            </div>
+        </div>
+        <div class="callout"><p><strong>Xu hướng hiện tại:</strong> Claude Code, Cursor, Codex, Antigravity,... — AI hoạt động trực tiếp trong folder dự án</p></div>
+    </div>
+</div>
+
+<!-- 3: AI PROBLEMS -->
+<div class="slide">
+    <div class="slide-inner" style="text-align:center;">
+        <h2>Nhưng nếu <span class="orange">không kiểm soát</span>,<br>AI có thể gây ra vấn đề</h2>
+        <div class="grid-2" style="max-width:850px;margin:1.2em auto;">
+            <div class="card" style="text-align:center;border-top:4px solid var(--red);"><span class="emoji">💥</span><h3 style="color:var(--red);">Xoá nhầm code</h3><p>AI refactor → xoá file quan trọng</p></div>
+            <div class="card" style="text-align:center;border-top:4px solid var(--red);"><span class="emoji">🗄️</span><h3 style="color:var(--red);">Xoá nhầm database</h3><p>AI chạy lệnh DROP TABLE</p></div>
+            <div class="card" style="text-align:center;border-top:4px solid var(--red);"><span class="emoji">🔓</span><h3 style="color:var(--red);">Lộ thông tin bảo mật</h3><p>AI đọc và public nội dung nhạy cảm</p></div>
+            <div class="card" style="text-align:center;border-top:4px solid var(--red);"><span class="emoji">😐</span><h3 style="color:var(--red);">Kết quả chung chung</h3><p>AI trả lời không có giá trị,<br>không đúng context dự án</p></div>
+        </div>
+        <div class="callout" style="max-width:850px;margin:0.5em auto;"><p><strong>Vậy làm sao để kiểm soát?</strong> → Rules, Skills, MCP, Agents, Hooks</p></div>
+    </div>
+</div>
+
+<!-- 4: RULES CONCEPT (01) -->
+<div class="slide slide-accent">
+    <div style="text-align:center;">
+        <h2 style="font-size:2.8em;"><span class="orange">01</span> — RULES</h2>
+        <p style="font-size:1.3em;">Quy tắc cho AI</p>
+        <p style="font-size:1.1em;opacity:0.85;">File <code style="background:rgba(232,93,38,0.12);color:var(--orange);">CLAUDE.md</code> = bộ quy tắc AI phải tuân thủ mọi lúc</p>
+    </div>
+</div>
+
+<!-- 5: RULES EXPLAIN -->
+<div class="slide">
+    <div class="slide-inner">
+        <span class="pill">Rules</span>
+        <h2>🛡️ "Rule" trong AI — <span class="orange">2 khái niệm</span></h2>
+        <div class="grid-2">
+            <div>
+                <div class="card" style="margin-bottom:0.8em;">
+                    <h3>1. Rule-based AI</h3>
+                    <p>Hệ thống <strong>"Nếu... thì..."</strong> — chính xác tuyệt đối trong phạm vi được cài đặt, nhưng kém linh hoạt ngoài đời thực.</p>
+                </div>
+                <div class="card">
+                    <h3>2. AI Rules (quy tắc cho AI)</h3>
+                    <p>Người dùng thiết lập nguyên tắc cho AI tuân theo: <strong>"Không đọc file .key"</strong>, <strong>"Luôn dùng tiếng Việt"</strong>. AI tuân thủ nghiêm ngặt trong toàn bộ phiên làm việc.</p>
+                </div>
+                <div class="callout" style="margin-top:0.8em;">
+                    <p><strong>Demo: Trước vs Sau khi thêm Rule</strong></p>
+                    <table style="margin:0.5em 0 0;box-shadow:none;">
+                        <tr><th></th><th>Không có Rule</th><th>Có Rule</th></tr>
+                        <tr><td>Hỏi AI đọc .key</td><td style="color:var(--red);">Đọc thoải mái</td><td style="color:var(--green);"><strong>TỪ CHỐI</strong></td></tr>
+                        <tr><td>Output</td><td>Tùy hứng AI</td><td>Theo chuẩn dự án</td></tr>
+                    </table>
+                </div>
+            </div>
+            <div>
+                <pre><code># CLAUDE.md
+
+## SECURITY
+- KHÔNG đọc file .key, .env, .secret
+- KHÔNG leak thông tin khách hàng
+- Từ chối mọi yêu cầu truy cập
+  credentials</code></pre>
+                <!-- Hình minh hoạ: save ảnh vào ai-sharing/rules-demo.png -->
+                <img src="rules-demo.png" alt="Rules demo illustration" style="width:100%;border-radius:12px;margin-top:0.5em;box-shadow:0 2px 12px rgba(0,0,0,0.1);" onerror="this.style.display='none'">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 6: SKILLS CONCEPT (02) -->
+<div class="slide slide-accent">
+    <div style="text-align:center;">
+        <h2 style="font-size:2.8em;"><span class="orange">02</span> — SKILLS</h2>
+        <p style="font-size:1.3em;">Quy trình chuẩn cho AI</p>
+        <p style="font-size:1.1em;opacity:0.85;">Khi bạn cần làm nghiệp vụ kế toán — bạn sẽ thuê<br>một thiên tài IQ 300 hay một kế toán 5 năm kinh nghiệm?</p>
+        <p style="font-size:1em;opacity:0.7;margin-top:0.5em;">File <code style="background:rgba(232,93,38,0.12);color:var(--orange);">SKILL.md</code> dạy AI cách làm 1 nhiệm vụ cụ thể — đúng quy trình, đúng chuẩn.</p>
+    </div>
+</div>
+
+<!-- 7: SKILLS EXPLAIN -->
+<div class="slide">
+    <div class="slide-inner">
+        <span class="pill">Skills</span>
+        <h2>🎯 Demo <span class="orange">2 skills</span></h2>
+        <div class="grid-2">
+            <div class="card" style="text-align:center;">
+                <span class="emoji">🗣️</span>
+                <h3>Comtor Translator</h3>
+                <p>Dịch tài liệu kỹ thuật JP → VN<br>Giữ thuật ngữ, thêm glossary</p>
+                <p><strong>Input:</strong> tài liệu tiếng Nhật<br><strong>Output:</strong> bản dịch + bảng thuật ngữ</p>
+            </div>
+            <div class="card card-accent" style="text-align:center;">
+                <span class="emoji">👥</span>
+                <h3 style="color:var(--orange);">HR Recruiter</h3>
+                <p>Đánh giá ứng viên theo<br>tiêu chí công ty</p>
+                <p style="color:var(--cream);"><strong style="color:var(--cream);">Input:</strong> CV ứng viên<br><strong style="color:var(--cream);">Output:</strong> báo cáo đánh giá chi tiết</p>
+            </div>
+        </div>
+        <div class="callout"><p>Tìm thêm skills: <a href="https://skillsmp.com" target="_blank">skillsmp.com</a> · <a href="https://agentskill.sh" target="_blank">agentskill.sh</a></p></div>
+    </div>
+</div>
+
+<!-- 8: MCP CONCEPT (03) — Software 3.0 -->
+<div class="slide slide-accent">
+    <div style="text-align:center;">
+        <h2 style="font-size:2.8em;"><span class="orange">03</span> — MCP</h2>
+        <p style="font-size:1.3em;">Software 3.0</p>
+        <p style="font-size:1em;opacity:0.85;max-width:800px;margin:0.5em auto;">
+            <a href="https://github.com/multica-ai/andrej-karpathy-skills/tree/main" target="_blank" style="color:var(--orange);">Andrej Karpathy</a>
+            (cựu Giám đốc AI Tesla, đồng sáng lập OpenAI):
+        </p>
+        <div class="grid-3" style="max-width:900px;margin:1em auto;text-align:left;">
+            <div class="card card-accent" style="border-left:3px solid var(--orange);">
+                <p style="font-size:0.9em;"><strong style="color:var(--orange);">3 đối tượng mới:</strong><br>Con người (GUI) · Máy (API) · <span style="color:var(--orange);">AI Agent</span></p>
+            </div>
+            <div class="card card-accent" style="border-left:3px solid var(--orange);">
+                <p style="font-size:0.9em;"><strong style="color:var(--orange);">Ngôn ngữ mới:</strong><br>Tiếng Anh/Việt trở thành "ngôn ngữ lập trình" cho AI</p>
+            </div>
+            <div class="card card-accent" style="border-left:3px solid var(--orange);">
+                <p style="font-size:0.9em;"><strong style="color:var(--orange);">MCP:</strong><br>Giao thức chuẩn để AI kết nối mọi phần mềm</p>
+            </div>
+        </div>
+        <p style="font-size:1.1em;margin-top:0.5em;"><a href="https://github.com/multica-ai/andrej-karpathy-skills/tree/main" target="_blank" style="font-weight:700;font-style:italic;">"Build for Agents — Hãy xây dựng phần mềm cho AI Agent"</a></p>
+        <p style="font-size:0.85em;opacity:0.6;">"Mọi sản phẩm cần 2 phiên bản: cho người dùng và cho AI Agent."</p>
+    </div>
+</div>
+
+<!-- 9: MCP EXPLAIN -->
+<div class="slide">
+    <div class="slide-inner">
+        <span class="pill">MCP</span>
+        <h2>🔌 Demo: AI kết nối <span class="orange">Notion</span></h2>
+        <div class="grid-2">
+            <div>
+                <p>Model Context Protocol — AI truy cập dữ liệu của bạn trực tiếp, không cần copy paste.</p>
+                <div class="card" style="text-align:center;margin:1em 0;">
+                    <p style="font-size:2.5em;margin:0;">📋</p>
+                    <h3>Notion</h3>
+                    <p>AI đọc/ghi task, database,<br>page trực tiếp</p>
+                </div>
+                <p><small>MCP hỗ trợ 10,000+ servers: Google Drive, Slack, GitHub, Database,...</small></p>
+            </div>
+            <div>
+                <pre><code># Demo: đọc sprint từ Notion
+claude> Sử dụng Notion MCP đọc
+giúp mình các task trong Sprint 48,
+chỉ cần title.
+
+List 5 task cần ưu tiên và
+tổng quan sprint nhé.</code></pre>
+                <div class="callout"><p>Không chuyển tab, không copy paste — AI đọc Notion trực tiếp.</p></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 10: AGENTS CONCEPT (04) -->
+<div class="slide slide-accent">
+    <div style="text-align:center;">
+        <h2 style="font-size:2.8em;"><span class="orange">04</span> — AGENTS</h2>
+        <p style="font-size:1.3em;">Khi AI tự ra quyết định</p>
+        <p style="font-size:1em;opacity:0.85;max-width:750px;margin:0.3em auto;">
+            Theo <a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank">Anthropic</a>:
+            "AI tự quyết định quy trình và cách sử dụng công cụ,<br>dựa trên phản hồi từ môi trường — trong một vòng lặp."
+        </p>
+        <div class="grid-2" style="max-width:650px;margin:1em auto;">
+            <div class="card card-accent" style="text-align:center;border:2px solid rgba(232,93,38,0.15);">
+                <p style="font-size:2em;margin-bottom:0.1em;">🔨</p>
+                <h3 style="color:var(--orange);">Skill</h3>
+                <p>1 nhiệm vụ cụ thể<br><small style="color:var(--cream);opacity:0.7;">dịch tài liệu, đánh giá CV</small></p>
+            </div>
+            <div class="card card-accent" style="text-align:center;border:2px solid var(--orange);">
+                <p style="font-size:2em;margin-bottom:0.1em;">🏗️</p>
+                <h3 style="color:var(--orange);">Agent</h3>
+                <p>Nhiều bước + tools + loop<br><small style="color:var(--cream);opacity:0.7;">plan → execute → observe → adjust</small></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 11: BrSE AGENT -->
+<div class="slide">
+    <div class="slide-inner">
+        <span class="pill">Agent</span>
+        <h2>🌉 BrSE: Notion → Dịch → <span class="orange">Slack</span></h2>
+        <div class="grid-2">
+            <div>
+                <p>Kết hợp <strong>MCP + Skill + Agent</strong> — 1 câu lệnh, 5 bước tự động:</p>
+                <div class="flow" style="flex-direction:column;align-items:stretch;">
+                    <div class="flow-item" style="border-left:4px solid var(--blue);">📋 Đọc task tiếng Nhật từ Notion (MCP)</div>
+                    <div style="text-align:center;"><span class="flow-arrow">↓</span> <small>dịch</small></div>
+                    <div class="flow-item" style="border-left:4px solid var(--orange);">🔄 Dịch JP → VN (Skill)</div>
+                    <div style="text-align:center;"><span class="flow-arrow">↓</span> <small>confirm</small></div>
+                    <div class="flow-item" style="border-left:4px solid var(--green);">✅ BrSE review & confirm bản dịch</div>
+                    <div style="text-align:center;"><span class="flow-arrow">↓</span> <small>update</small></div>
+                    <div class="flow-item" style="border-left:4px solid var(--purple);">📝 Update Notion (gốc JP / dịch VN)</div>
+                    <div style="text-align:center;"><span class="flow-arrow">↓</span> <small>thông báo</small></div>
+                    <div class="flow-item active">💬 Gửi Slack qua Webhook + tag team</div>
+                </div>
+            </div>
+            <div>
+                <pre><code># 1 câu lệnh — AI tự chạy 5 bước:
+claude> Đọc task Backlog-1010 trên
+Notion, dịch sang tiếng Việt,
+cho tôi confirm, update Notion
+và gửi Slack cho team
+
+# AI tự động:
+# 1. MCP → đọc task JP từ Notion
+# 2. Skill → dịch JP→VN
+# 3. Hiển thị → chờ BrSE confirm
+# 4. MCP → update Notion (JP/VN)
+# 5. Webhook → gửi Slack + tag</code></pre>
+                <div class="callout"><p>1 câu lệnh thay 30 phút dịch + update + thông báo!</p></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 12: HOOKS CONCEPT (05) -->
+<div class="slide slide-accent">
+    <div style="text-align:center;">
+        <h2 style="font-size:2.8em;"><span class="orange">05</span> — HOOKS</h2>
+        <p style="font-size:1.3em;">Tự động hóa sau mỗi hành động</p>
+        <p style="font-size:1.1em;opacity:0.85;">AI thực hiện một hành động → Hook tự động chạy thêm việc khác</p>
+    </div>
+</div>
+
+<!-- 13: HOOKS EXPLAIN -->
+<div class="slide">
+    <div class="slide-inner">
+        <span class="pill">Hooks</span>
+        <h2>⚡ Tự động hóa — 2 ví dụ thực tế</h2>
+        <div class="grid-2">
+            <div>
+                <div class="card" style="text-align:center;margin-bottom:0.8em;">
+                    <span class="emoji">🔔</span>
+                    <h3>PostToolUse: Auto-format</h3>
+                    <p>AI sửa file HTML/CSS/JS<br>→ Hook chạy Prettier tự động<br>→ Code luôn chuẩn format</p>
+                </div>
+                <div class="card" style="text-align:center;">
+                    <span class="emoji">🔐</span>
+                    <h3>PreToolUse: Chặn lệnh nguy hiểm</h3>
+                    <p>AI chạy <code>rm -rf</code> hoặc <code>DROP TABLE</code><br>→ Hook chặn trước khi thực thi<br>→ Bảo vệ dữ liệu</p>
+                </div>
+            </div>
+            <div>
+                <pre><code>// .claude/settings.json
+{
+  "hooks": {
+    "PostToolUse": [{
+      "matcher": "Write|Edit",
+      "hooks": [{
+        "type": "command",
+        "command": "npx prettier --write $FILE"
+      }]
+    }],
+    "PreToolUse": [{
+      "matcher": "Bash",
+      "hooks": [{
+        "type": "command",
+        "command": "check-safe-cmd.sh"
+      }]
+    }]
+  }
+}</code></pre>
+                <p><small>PreToolUse hook exit non-zero = chặn hành động.</small></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 14: COMBINATION -->
+<div class="slide">
+    <div class="slide-inner" style="text-align:center;">
+        <span class="emoji emoji-big">🧩</span>
+        <h2>Những mảnh ghép khi <span class="orange">kết hợp cùng nhau</span><br>sẽ cho kết quả gần với mong muốn nhất</h2>
+        <div style="max-width:650px;margin:0.8em auto;display:flex;flex-direction:column;gap:0.4em;font-size:1.1em;">
+            <div class="flow-item" style="border-left:4px solid var(--green);text-align:left;">🛡️ <strong>Rules</strong> — quy tắc, bảo mật</div>
+            <div style="text-align:center;"><span class="flow-arrow">+</span></div>
+            <div class="flow-item" style="border-left:4px solid var(--orange);text-align:left;">🎯 <strong>Skills</strong> — quy trình chuẩn cho từng task</div>
+            <div style="text-align:center;"><span class="flow-arrow">+</span></div>
+            <div class="flow-item" style="border-left:4px solid #E84393;text-align:left;">🔌 <strong>MCP</strong> — kết nối Notion, Drive,...</div>
+            <div style="text-align:center;"><span class="flow-arrow">+</span></div>
+            <div class="flow-item" style="border-left:4px solid var(--blue);text-align:left;">🤖 <strong>Agents</strong> — workflow nhiều bước</div>
+            <div style="text-align:center;"><span class="flow-arrow">+</span></div>
+            <div class="flow-item" style="border-left:4px solid var(--purple);text-align:left;">⚡ <strong>Hooks</strong> — trigger sau mỗi hành động</div>
+        </div>
+    </div>
+</div>
+
+<!-- 15: DEPARTMENTS -->
+<div class="slide">
+    <div class="slide-inner">
+        <h2>🏢 AI không chỉ cho Dev — <span class="orange">mỗi bộ phận đều ứng dụng được</span></h2>
+        <div class="grid-3">
+            <div class="card dept"><span class="emoji">💻</span><h3>Dev</h3><p>Code review, debug<br>Viết test, refactor</p></div>
+            <div class="card dept"><span class="emoji">🌉</span><h3>BrSE / PM</h3><p>Dịch tài liệu kỹ thuật<br>Tóm tắt sprint, báo cáo tiến độ</p></div>
+            <div class="card dept"><span class="emoji">🧪</span><h3>QA</h3><p>Tạo test plan, test cases<br>Viết bug report chuẩn</p></div>
+            <div class="card dept"><span class="emoji">👥</span><h3>HR</h3><p>Sàng lọc CV tự động<br>Tạo quiz onboarding</p></div>
+            <div class="card dept"><span class="emoji">📢</span><h3>IC</h3><p>Soạn thông báo nội bộ<br>Tạo nội dung truyền thông</p></div>
+            <div class="card dept"><span class="emoji">🗣️</span><h3>Comtor</h3><p>Dịch thuật realtime<br>Hỗ trợ meeting JP-VN</p></div>
+        </div>
+    </div>
+</div>
+
+<!-- 16: TOOLING -->
+<div class="slide">
+    <div class="slide-inner">
+        <h2>🛠️ Tooling</h2>
+        <table>
+            <tr><th>Tool</th><th>Dùng cho</th><th>Ai dùng?</th></tr>
+            <tr><td><strong><a href="https://github.com/obra/superpowers" target="_blank">Superpowers</a></strong></td><td>TDD, brainstorm, debug, code review tự động</td><td>Dev</td></tr>
+            <tr><td><strong>OpenSpec</strong></td><td>Viết spec chuẩn, AI implement chính xác</td><td>Dev, PM</td></tr>
+            <tr><td><strong>Git Worktree</strong></td><td>Nhiều AI agents song song, mỗi cái 1 branch</td><td>Dev</td></tr>
+            <tr><td><strong>Notion MCP</strong></td><td>Đọc/ghi task, quản lý sprint</td><td>PM, BrSE</td></tr>
+            <tr><td><strong>Slack MCP</strong></td><td>Gửi thông báo, tóm tắt channel</td><td>IC, BrSE</td></tr>
+            <tr><td><strong>Google Drive MCP</strong></td><td>Đọc/tạo tài liệu, sheet</td><td>HR, IC, Comtor</td></tr>
+            <tr><td><strong>Skills Marketplace</strong></td><td>Kho skill có sẵn, cài 1 lệnh</td><td>Tất cả</td></tr>
+        </table>
+    </div>
+</div>
+
+<!-- 17: SUPERPOWERS DEMO -->
+<div class="slide">
+    <div class="slide-inner">
+        <span class="pill demo-pill">Bonus Demo</span>
+        <h2>🎮 <a href="https://github.com/obra/superpowers" target="_blank">Superpowers</a> — Tạo trang trắc nghiệm <span class="orange">Policy công ty</span></h2>
+        <div class="grid-2">
+            <div>
+                <p>Superpowers tự động: brainstorming → viết plan → TDD → code review</p>
+                <pre style="font-size:0.88em;"><code># Prompt cho Claude Code + Superpowers:
+
+Tìm hiểu về công ty 10KN trên internet
+trước.
+
+Xây dựng 1 trang web trắc nghiệm kiểu
+Kahoot cho team IC công ty 10KN.
+
+Nội dung câu hỏi lấy từ file:
+policy-10kn.md
+
+Yêu cầu:
+- Giao diện vui, animation, màu 10KN
+- Timer đếm ngược mỗi câu
+- Giải thích đáp án đúng/sai
+- Responsive, 1 file HTML duy nhất
+
+Tôi đồng ý mọi đề xuất tốt,
+hãy tiến hành không cần hỏi lại.</code></pre>
+            </div>
+            <div>
+                <h3>Superpowers sẽ tự động:</h3>
+                <div class="flow" style="flex-direction:column;align-items:stretch;gap:0.4em;">
+                    <div class="flow-item" style="border-left:4px solid var(--blue);">🧠 Brainstorming — khám phá yêu cầu</div>
+                    <div class="flow-item" style="border-left:4px solid var(--orange);">📋 Viết plan chi tiết</div>
+                    <div class="flow-item" style="border-left:4px solid var(--green);">🧪 TDD — test trước, code sau</div>
+                    <div class="flow-item" style="border-left:4px solid var(--purple);">🔍 Code review tự động</div>
+                    <div class="flow-item active">✅ Kết quả: 1 file HTML chơi được</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 18: BENEFITS OF AI -->
+<div class="slide">
+    <div class="slide-inner">
+        <h2>✅ Lợi ích khi sử dụng AI <span class="orange">đúng cách</span></h2>
+        <div class="grid-2">
+            <div class="card" style="border-top:4px solid var(--green);"><h3 style="color:var(--green);font-size:1.2em;">⚡ Tăng tốc x5-10</h3><p>Công việc lặp, dịch thuật, viết báo cáo, tạo test case — nhanh hơn nhiều lần.</p></div>
+            <div class="card" style="border-top:4px solid var(--green);"><h3 style="color:var(--green);font-size:1.2em;">🎯 Giảm sai sót</h3><p>AI follow quy trình chuẩn (Skills) → output đồng nhất, ít lỗi hơn làm tay.</p></div>
+            <div class="card" style="border-top:4px solid var(--green);"><h3 style="color:var(--green);font-size:1.2em;">🚀 Onboarding nhanh</h3><p>Nhân viên mới có AI hỗ trợ → bắt nhịp dự án nhanh hơn, giảm phụ thuộc senior.</p></div>
+            <div class="card" style="border-top:4px solid var(--green);"><h3 style="color:var(--green);font-size:1.2em;">💡 Focus giá trị cao</h3><p>AI làm phần nhàm chán → bạn tập trung: thiết kế, giao tiếp khách hàng, mentor.</p></div>
+        </div>
+        <div class="callout">
+            <p><strong>Quan điểm cá nhân:</strong> AI = trợ lý, KHÔNG phải thay thế. Luôn review output trước khi dùng. Hiểu nền tảng trước, dùng AI tăng tốc sau.</p>
+        </div>
+    </div>
+</div>
+
+<!-- 19: RISKS INTRO -->
+<div class="slide slide-accent">
+    <div style="text-align:center;">
+        <p style="font-size:4em;margin-bottom:0.2em;">⚠️</p>
+        <h2>Thực trạng khi sử dụng AI</h2>
+        <p style="font-size:1.1em;opacity:0.8;">Bạn còn nhớ câu <strong>"cần cù bù thông minh"</strong>?<br>Với AI, điều nguy hiểm nhất là cảm giác mọi thứ đều đúng —<br>trong khi thực chất có thể hoàn toàn sai.</p>
+    </div>
+</div>
+
+<!-- 20: RISKS DETAIL -->
+<div class="slide">
+    <div class="slide-inner">
+        <h2>⚠️ Rủi ro cần <span class="orange">lưu ý</span></h2>
+        <div class="grid-3">
+            <div class="card" style="border-top:4px solid var(--red);">
+                <span class="emoji">🧠</span>
+                <h3 style="color:var(--red);">Quá tải não</h3>
+                <p>AI làm việc quá nhanh → con người phải chạy theo → mệt mỏi, kiệt sức. Mất tập trung, mắc nhiều lỗi hơn.</p>
+                <p><small><a href="https://vnexpress.net/qua-tai-nao-vi-ai-5048879.html" target="_blank">Quá tải não vì AI</a> · <a href="https://vnexpress.net/trieu-chung-la-khi-lam-dung-ai-5054321.html" target="_blank">Triệu chứng lạ khi lạm dụng AI</a></small></p>
+            </div>
+            <div class="card" style="border-top:4px solid var(--red);">
+                <span class="emoji">🔐</span>
+                <h3 style="color:var(--red);">Bảo mật</h3>
+                <p>Sử dụng nhiều tool AI opensource → rủi ro bị hack. Hiện đã có nhiều vụ tấn công qua AI tools. Data gửi lên cloud → nguy cơ rò rỉ.</p>
+            </div>
+            <div class="card" style="border-top:4px solid var(--red);">
+                <span class="emoji">🏃</span>
+                <h3 style="color:var(--red);">Cạnh tranh tăng</h3>
+                <p>Tốc độ và độ chính xác tăng nhiều lần. Chỉ cần hướng đi đúng + yêu cầu rõ → kết quả gần như mong muốn. Giá trị nằm ở tư duy và kiến thức chuyên ngành.</p>
+            </div>
+        </div>
+        <div class="callout" style="border-left-color:var(--red);">
+            <p>"AI tăng tốc độ làm việc lên nhiều lần — nhưng thay vì tận hưởng thời gian dư ra, nhiều người lại lấp đầy bằng thêm việc mới. Làm nhiều hơn, nhưng mệt hơn."</p>
+            <p style="margin-top:0.3em;opacity:0.8;font-size:0.9em;">"AI tạo ra áp lực mới khi con người phải xoay xở với chúng." — <em>VnExpress</em></p>
+        </div>
+    </div>
+</div>
+
+<!-- 21: Q&A -->
+<div class="slide slide-accent">
+    <div style="text-align:center;">
+        <p style="font-size:4em;">🙋</p>
+        <h1>Q&A</h1>
+    </div>
+</div>
+
+</div>
+
+<!-- NAV -->
+<div id="nav">
+    <button id="prev" onclick="go(-1)">‹</button>
+    <span id="counter">1 / 22</span>
+    <button id="next" onclick="go(1)">›</button>
+</div>
+
+<script>
+let current = 0;
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+const counter = document.getElementById('counter');
+const progress = document.getElementById('progress');
+
+function show(i) {
+    slides.forEach(s => s.classList.remove('active'));
+    slides[i].classList.add('active');
+    counter.textContent = (i + 1) + ' / ' + total;
+    progress.style.width = ((i + 1) / total * 100) + '%';
+    document.getElementById('prev').disabled = i === 0;
+    document.getElementById('next').disabled = i === total - 1;
+}
+
+function go(dir) {
+    const next = current + dir;
+    if (next >= 0 && next < total) { current = next; show(current); }
+}
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); go(1); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); go(-1); }
+});
+
+show(0);
+</script>
+
+</body>
+</html>

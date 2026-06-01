@@ -1,0 +1,7 @@
+{
+  "name": "hooks-demo",
+  "private": true,
+  "devDependencies": {
+    "prettier": "^3.2.0"
+  }
+}
