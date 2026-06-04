@@ -15,6 +15,31 @@ cd ai-sharing/demo-5-hooks && npm install && cd ../..
 
 ---
 
+## GHI CHÚ SLIDE
+
+### Slide 5: Rule-based AI là gì?
+
+**Rule-based AI** = hệ thống AI chạy theo luật **"Nếu... thì..."** do con người viết sẵn.
+
+Ví dụ:
+- Nếu nhiệt độ > 38°C → Cảnh báo "Sốt"
+- Nếu email chứa "viagra" → Spam
+- Nếu khách nợ > 90 ngày → Chặn đơn hàng
+
+**Ưu:** Chính xác 100% trong phạm vi cài đặt, dễ hiểu, dễ debug.
+**Nhược:** Kém linh hoạt, gặp tình huống mới → không biết làm gì, càng nhiều rule càng khó bảo trì.
+
+| | Rule-based AI | LLM (ChatGPT, Claude...) |
+|---|---|---|
+| Cách hoạt động | Luật cứng do người viết | Học từ dữ liệu, suy luận |
+| Linh hoạt | Thấp | Cao |
+| Tình huống mới | Không xử lý được | Có thể suy luận |
+| Ví dụ | Chatbot ngân hàng cũ, bộ lọc spam đời đầu | Claude, ChatGPT |
+
+> Tóm lại: Rule-based AI giống **cuốn sổ tay hướng dẫn cứng** — đúng nếu tình huống nằm trong sách, vô dụng nếu ngoài sách. LLM thì biết "ứng biến".
+
+---
+
 ## PROMPTS CHO TỪNG DEMO
 
 ### Demo 2A: Comtor Translator
