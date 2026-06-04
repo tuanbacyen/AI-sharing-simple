@@ -56,7 +56,7 @@ Khi xử lý bất kỳ task hoặc yêu cầu báo cáo nào, PHẢI tuân th�
 
 ### Bước 6: Gửi Slack thông báo
 - Dùng skill **slack-notifier** để thông báo team
-- Webhook: https://hooks.slack.com/services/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
+- Webhook: ${SLACK_WEBHOOK_URL}
 - Tag BrSE: <@U08CVQJH1FB>
 - Nội dung ngắn gọn: việc đã làm, cần team action gì
 - KHÔNG gửi Slack trước khi update Notion

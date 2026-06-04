@@ -2,24 +2,24 @@
 
 ## Yêu cầu BẮT BUỘC
 
-| Tiêu chí | Yêu cầu |
-|-----------|----------|
-| Kinh nghiệm | 5+ năm Ruby on Rails |
-| Độ tuổi | Dưới 33 tuổi |
-| Thái độ | Chủ động, chuyên nghiệp, cầu tiến |
+| Tiêu chí           | Yêu cầu                                                                                                     |
+| ------------------ | ----------------------------------------------------------------------------------------------------------- |
+| Kinh nghiệm        | 5+ năm Ruby on Rails                                                                                        |
+| Độ tuổi            | Dưới 30 tuổi                                                                                                |
+| Thái độ            | Chủ động, chuyên nghiệp, cầu tiến                                                                           |
 | Tuân thủ & kỷ luật | Thực hiện đúng workflow công ty, biết nghe hướng dẫn, không hay cãi hoặc thể hiện quan điểm cá nhân quá mức |
-| Tuân thủ quy trình | Agile/Scrum, git flow, code review |
-| Tiếng Anh | Đọc hiểu tài liệu kỹ thuật |
+| Tuân thủ quy trình | Agile/Scrum, git flow, code review                                                                          |
+| Tiếng Anh          | Đọc hiểu tài liệu kỹ thuật                                                                                  |
 
 ## Yêu cầu ƯU TIÊN (nice-to-have)
 
-| Tiêu chí | Mô tả |
-|-----------|--------|
+| Tiêu chí       | Mô tả                                  |
+| -------------- | -------------------------------------- |
 | Outsource Nhật | Có kinh nghiệm làm việc với khách Nhật |
-| Tiếng Nhật | JLPT N3 trở lên |
-| Agile/Scrum | Đã làm sprint-based, daily standup |
-| Cloud | AWS (EC2, RDS, S3) |
-| Database | PostgreSQL, performance tuning |
+| Tiếng Nhật     | JLPT N3 trở lên                        |
+| Agile/Scrum    | Đã làm sprint-based, daily standup     |
+| Cloud          | AWS (EC2, RDS, S3)                     |
+| Database       | PostgreSQL, performance tuning         |
 
 ## Điều kiện làm việc
 

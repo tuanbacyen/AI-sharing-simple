@@ -16,7 +16,7 @@ Khi được yêu cầu xử lý task hoặc report cho khách, tuân thủ flow
 6. Dùng skill **slack-notifier** để gửi Slack thông báo cho team
 
 ## Slack
-- Webhook: https://hooks.slack.com/services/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
+- Webhook: ${SLACK_WEBHOOK_URL}
 - BrSE Member ID: U08CVQJH1FB
 
 ## Notion
