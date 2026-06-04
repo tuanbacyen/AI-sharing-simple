@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 10KN Quiz Challenge - Trắc Nghiệm Nội Quy</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+        :root {
+            --primary: #1a1a2e;
+            --accent-1: #e94560;
+            --accent-2: #0f3460;
+            --accent-3: #16213e;
+            --gold: #f5a623;
+            --green: #26d07c;
+            --red: #e94560;
+            --blue: #2d9cdb;
+            --purple: #9b59b6;
+            --orange: #f39c12;
+            --kahoot-red: #e21b3c;
+            --kahoot-blue: #1368ce;
+            --kahoot-yellow: #d89e00;
+            --kahoot-green: #26890c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--primary);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ===== ANIMATED BACKGROUND ===== */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-animation .bubble {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.07;
+            animation: float-up linear infinite;
+        }
+
+        @keyframes float-up {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.07; }
+            90% { opacity: 0.07; }
+            100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* ===== CONTAINER ===== */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* ===== WELCOME SCREEN ===== */
+        .screen {
+            display: none;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .welcome-screen {
+            text-align: center;
+        }
+
+        .logo-container {
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 80px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--gold), var(--accent-1), var(--blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: none;
+            animation: pulse-glow 2s ease-in-out infinite;
+            letter-spacing: 4px;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { filter: brightness(1); transform: scale(1); }
+            50% { filter: brightness(1.2); transform: scale(1.05); }
+        }
+
+        .subtitle {
+            font-size: 24px;
+            color: var(--gold);
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .description {
+            font-size: 16px;
+            color: #aaa;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .player-input {
+            margin-bottom: 30px;
+        }
+
+        .player-input input {
+            padding: 16px 24px;
+            font-size: 20px;
+            border: 3px solid var(--accent-2);
+            border-radius: 16px;
+            background: rgba(255,255,255,0.05);
+            color: white;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        .player-input input:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 20px rgba(245, 166, 35, 0.3);
+        }
+
+        .player-input input::placeholder {
+            color: #666;
+        }
+
+        .btn {
+            padding: 16px 48px;
+            font-size: 22px;
+            font-weight: 800;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            font-family: 'Nunito', sans-serif;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, var(--gold), var(--orange));
+            color: var(--primary);
+            box-shadow: 0 8px 30px rgba(245, 166, 35, 0.4);
+        }
+
+        .btn-start:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 12px 40px rgba(245, 166, 35, 0.6);
+        }
+
+        .btn-start:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* ===== QUIZ SCREEN ===== */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding: 16px 24px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+        }
+
+        .quiz-progress {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+        .quiz-score {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--green);
+        }
+
+        .player-name-display {
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        /* ===== TIMER ===== */
+        .timer-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+
+        .timer-circle {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: 900;
+            position: relative;
+            background: var(--accent-3);
+        }
+
+        .timer-circle svg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .timer-circle circle {
+            fill: none;
+            stroke-width: 4;
+            stroke-linecap: round;
+        }
+
+        .timer-bg {
+            stroke: rgba(255,255,255,0.1);
+        }
+
+        .timer-progress {
+            stroke: var(--green);
+            transition: stroke-dashoffset 1s linear, stroke 0.3s;
+        }
+
+        .timer-text {
+            z-index: 1;
+        }
+
+        .timer-warning {
+            animation: timer-shake 0.5s ease-in-out infinite;
+        }
+
+        @keyframes timer-shake {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .timer-danger .timer-progress {
+            stroke: var(--red) !important;
+        }
+
+        /* ===== QUESTION ===== */
+        .question-card {
+            background: linear-gradient(135deg, var(--accent-3), var(--accent-2));
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 24px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .question-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--gold), var(--accent-1), var(--blue), var(--green));
+        }
+
+        .question-category {
+            display: inline-block;
+            padding: 6px 16px;
+            background: rgba(245, 166, 35, 0.2);
+            border-radius: 20px;
+            color: var(--gold);
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .question-text {
+            font-size: 22px;
+            font-weight: 800;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        /* ===== ANSWERS ===== */
+        .answers-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .answer-btn {
+            padding: 20px 16px;
+            font-size: 17px;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: 'Nunito', sans-serif;
+            color: white;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 70px;
+        }
+
+        .answer-btn .answer-icon {
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .answer-btn:nth-child(1) { background: var(--kahoot-red); }
+        .answer-btn:nth-child(2) { background: var(--kahoot-blue); }
+        .answer-btn:nth-child(3) { background: var(--kahoot-yellow); }
+        .answer-btn:nth-child(4) { background: var(--kahoot-green); }
+
+        .answer-btn:hover:not(.disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            filter: brightness(1.15);
+        }
+
+        .answer-btn:active:not(.disabled) {
+            transform: translateY(0);
+        }
+
+        .answer-btn.disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .answer-btn.correct {
+            opacity: 1 !important;
+            animation: correct-pulse 0.6s ease;
+            box-shadow: 0 0 30px rgba(38, 208, 124, 0.6);
+            outline: 4px solid var(--green);
+        }
+
+        .answer-btn.wrong {
+            opacity: 1 !important;
+            animation: wrong-shake 0.5s ease;
+            outline: 4px solid var(--red);
+        }
+
+        .answer-btn.dim {
+            opacity: 0.3 !important;
+        }
+
+        @keyframes correct-pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes wrong-shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            60% { transform: translateX(-10px); }
+            80% { transform: translateX(10px); }
+        }
+
+        /* ===== EXPLANATION ===== */
+        .explanation-box {
+            display: none;
+            padding: 20px 24px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            animation: fadeInUp 0.4s ease;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .explanation-box.show {
+            display: block;
+        }
+
+        .explanation-box.correct-exp {
+            background: rgba(38, 208, 124, 0.15);
+            border: 2px solid rgba(38, 208, 124, 0.3);
+        }
+
+        .explanation-box.wrong-exp {
+            background: rgba(233, 69, 96, 0.15);
+            border: 2px solid rgba(233, 69, 96, 0.3);
+        }
+
+        .explanation-header {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .explanation-header.correct-h { color: var(--green); }
+        .explanation-header.wrong-h { color: var(--red); }
+
+        .btn-next {
+            background: linear-gradient(135deg, var(--blue), var(--purple));
+            color: white;
+            box-shadow: 0 8px 30px rgba(45, 156, 219, 0.4);
+            display: none;
+            margin: 0 auto;
+        }
+
+        .btn-next.show {
+            display: inline-block;
+            animation: fadeInUp 0.4s ease;
+        }
+
+        .btn-next:hover {
+            transform: translateY(-3px) scale(1.05);
+        }
+
+        /* ===== STREAK ===== */
+        .streak-badge {
+            display: none;
+            text-align: center;
+            margin-bottom: 12px;
+            animation: bounceIn 0.5s ease;
+        }
+
+        .streak-badge.show {
+            display: block;
+        }
+
+        .streak-badge span {
+            display: inline-block;
+            padding: 8px 20px;
+            background: linear-gradient(135deg, var(--gold), var(--orange));
+            color: var(--primary);
+            border-radius: 30px;
+            font-weight: 800;
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0); opacity: 0; }
+            60% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* ===== POINTS POPUP ===== */
+        .points-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 60px;
+            font-weight: 900;
+            color: var(--gold);
+            z-index: 100;
+            pointer-events: none;
+            animation: points-fly 1.2s ease-out forwards;
+            text-shadow: 0 4px 20px rgba(245, 166, 35, 0.5);
+        }
+
+        @keyframes points-fly {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            30% { opacity: 1; transform: translate(-50%, -50%) scale(1.3); }
+            100% { opacity: 0; transform: translate(-50%, -100%) scale(0.8); }
+        }
+
+        /* ===== RESULT SCREEN ===== */
+        .result-screen {
+            text-align: center;
+        }
+
+        .result-emoji {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: bounceIn 0.6s ease;
+        }
+
+        .result-title {
+            font-size: 36px;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .result-subtitle {
+            font-size: 18px;
+            color: #aaa;
+            margin-bottom: 30px;
+        }
+
+        .score-display {
+            display: inline-block;
+            padding: 24px 48px;
+            background: linear-gradient(135deg, var(--accent-3), var(--accent-2));
+            border-radius: 24px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .score-number {
+            font-size: 64px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--gold), var(--orange));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .score-label {
+            font-size: 16px;
+            color: #aaa;
+            margin-top: 4px;
+        }
+
+        .result-stats {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            background: rgba(255,255,255,0.05);
+            padding: 16px 24px;
+            border-radius: 16px;
+            min-width: 120px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 900;
+        }
+
+        .stat-value.green { color: var(--green); }
+        .stat-value.red { color: var(--red); }
+        .stat-value.gold { color: var(--gold); }
+
+        .stat-label {
+            font-size: 12px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 4px;
+        }
+
+        .result-message {
+            font-size: 16px;
+            color: #ccc;
+            margin-bottom: 30px;
+            padding: 16px 24px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            line-height: 1.6;
+        }
+
+        .btn-restart {
+            background: linear-gradient(135deg, var(--accent-1), var(--purple));
+            color: white;
+            box-shadow: 0 8px 30px rgba(233, 69, 96, 0.4);
+        }
+
+        .btn-restart:hover {
+            transform: translateY(-3px) scale(1.05);
+        }
+
+        /* ===== CONFETTI ===== */
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 200;
+            overflow: hidden;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            animation: confetti-fall linear forwards;
+        }
+
+        @keyframes confetti-fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* ===== PROGRESS BAR ===== */
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold), var(--green));
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .container { padding: 12px; }
+            .logo { font-size: 50px; }
+            .subtitle { font-size: 18px; }
+            .question-text { font-size: 18px; }
+            .answers-grid { grid-template-columns: 1fr; gap: 10px; }
+            .answer-btn { padding: 16px; font-size: 15px; min-height: 56px; }
+            .timer-circle { width: 70px; height: 70px; font-size: 28px; }
+            .quiz-header { padding: 12px 16px; flex-wrap: wrap; gap: 8px; }
+            .question-card { padding: 20px; }
+            .score-number { font-size: 48px; }
+            .result-title { font-size: 28px; }
+            .result-stats { gap: 12px; }
+            .stat-item { min-width: 90px; padding: 12px 16px; }
+            .btn { padding: 14px 32px; font-size: 18px; }
+            .points-popup { font-size: 40px; }
+        }
+
+        @media (max-width: 400px) {
+            .logo { font-size: 40px; }
+            .question-text { font-size: 16px; }
+            .answer-btn { font-size: 14px; }
+        }
+
+        /* ===== MISC ===== */
+        .text-center { text-align: center; }
+        .mt-20 { margin-top: 20px; }
+
+        /* Review section */
+        .review-section {
+            margin-top: 30px;
+            text-align: left;
+        }
+
+        .review-title {
+            text-align: center;
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 16px;
+            color: var(--gold);
+        }
+
+        .review-item {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-left: 4px solid;
+        }
+
+        .review-item.review-correct { border-left-color: var(--green); }
+        .review-item.review-wrong { border-left-color: var(--red); }
+        .review-item.review-timeout { border-left-color: var(--orange); }
+
+        .review-q {
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+
+        .review-a {
+            font-size: 13px;
+            color: #aaa;
+        }
+
+        .review-a span { font-weight: 700; }
+        .review-a .your-answer { color: var(--red); }
+        .review-a .correct-answer { color: var(--green); }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation" id="bgAnimation"></div>
+
+    <!-- Confetti Container -->
+    <div class="confetti-container" id="confettiContainer"></div>
+
+    <div class="container">
+        <!-- ===== WELCOME SCREEN ===== -->
+        <div class="screen welcome-screen active" id="welcomeScreen">
+            <div class="logo-container">
+                <div class="logo">10KN</div>
+            </div>
+            <div class="subtitle">QUIZ CHALLENGE</div>
+            <p class="description">
+                Trắc nghiệm Nội Quy Công Ty 10KN<br>
+                Team IC - Bạn đã nắm rõ nội quy chưa? 🎯<br>
+                <span style="color: var(--gold); font-weight: 700;">15 câu hỏi • 20 giây/câu • Ai nhanh điểm cao!</span>
+            </p>
+            <div class="player-input">
+                <input type="text" id="playerName" placeholder="Nhập tên của bạn..." maxlength="20" autofocus>
+            </div>
+            <button class="btn btn-start" id="startBtn" onclick="startQuiz()">
+                BẮT ĐẦU THÔI!
+            </button>
+        </div>
+
+        <!-- ===== QUIZ SCREEN ===== -->
+        <div class="screen" id="quizScreen">
+            <div class="quiz-header">
+                <span class="quiz-progress" id="quizProgress">Câu 1/15</span>
+                <span class="player-name-display" id="playerNameDisplay"></span>
+                <span class="quiz-score" id="quizScore">⭐ 0 điểm</span>
+            </div>
+
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+            </div>
+
+            <div class="streak-badge" id="streakBadge">
+                <span id="streakText"></span>
+            </div>
+
+            <div class="timer-container">
+                <div class="timer-circle" id="timerCircle">
+                    <svg viewBox="0 0 100 100">
+                        <circle class="timer-bg" cx="50" cy="50" r="45"></circle>
+                        <circle class="timer-progress" id="timerProgress" cx="50" cy="50" r="45"
+                            stroke-dasharray="283"
+                            stroke-dashoffset="0"></circle>
+                    </svg>
+                    <span class="timer-text" id="timerText">20</span>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question-category" id="questionCategory">NỘI QUY</div>
+                <div class="question-text" id="questionText">Loading...</div>
+            </div>
+
+            <div class="answers-grid" id="answersGrid"></div>
+
+            <div class="explanation-box" id="explanationBox">
+                <div class="explanation-header" id="explanationHeader"></div>
+                <div id="explanationText"></div>
+            </div>
+
+            <div class="text-center">
+                <button class="btn btn-next" id="nextBtn" onclick="nextQuestion()">
+                    CÂU TIẾP THEO →
+                </button>
+            </div>
+        </div>
+
+        <!-- ===== RESULT SCREEN ===== -->
+        <div class="screen result-screen" id="resultScreen">
+            <div class="result-emoji" id="resultEmoji">🏆</div>
+            <div class="result-title" id="resultTitle">Xuất Sắc!</div>
+            <div class="result-subtitle" id="resultSubtitle"></div>
+
+            <div class="score-display">
+                <div class="score-number" id="finalScore">0</div>
+                <div class="score-label">TỔNG ĐIỂM</div>
+            </div>
+
+            <div class="result-stats">
+                <div class="stat-item">
+                    <div class="stat-value green" id="correctCount">0</div>
+                    <div class="stat-label">Đúng</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value red" id="wrongCount">0</div>
+                    <div class="stat-label">Sai</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value gold" id="bestStreak">0</div>
+                    <div class="stat-label">Streak tốt nhất</div>
+                </div>
+            </div>
+
+            <div class="result-message" id="resultMessage"></div>
+
+            <div class="review-section" id="reviewSection">
+                <div class="review-title">📋 Chi Tiết Câu Trả Lời</div>
+                <div id="reviewList"></div>
+            </div>
+
+            <div class="text-center mt-20">
+                <button class="btn btn-restart" onclick="restartQuiz()">CHƠI LẠI 🔄</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== QUIZ DATA =====
+        const questions = [
+            {
+                category: "Giờ làm việc",
+                question: "Giờ hành chính tại 10KN là bao nhiêu?",
+                answers: [
+                    "7:00 - 16:00 hoặc 8:00 - 17:00",
+                    "8:00 - 17:00 hoặc 9:00 - 18:00",
+                    "9:00 - 18:00 hoặc 10:00 - 19:00",
+                    "8:30 - 17:30 (giờ duy nhất)"
+                ],
+                correct: 1,
+                explanation: "Giờ hành chính là 8:00 - 17:00 hoặc 9:00 - 18:00, nghỉ trưa 1 tiếng (12:00 - 13:00). Tổng 8 tiếng/ngày, 40 tiếng/tuần."
+            },
+            {
+                category: "WFH",
+                question: "Tối đa được Work From Home (WFH) bao nhiêu ngày mỗi tuần?",
+                answers: [
+                    "1 ngày/tuần",
+                    "2 ngày/tuần",
+                    "3 ngày/tuần",
+                    "Không giới hạn"
+                ],
+                correct: 1,
+                explanation: "Tối đa 2 ngày/tuần WFH. Nhớ đăng ký trước 17:00 ngày hôm trước và online trên Slack trong giờ làm việc nhé!"
+            },
+            {
+                category: "WFH",
+                question: "Ngày nào trong tuần BẮT BUỘC phải lên văn phòng?",
+                answers: [
+                    "Thứ 2 — Khởi đầu tuần mới",
+                    "Thứ 4 — Giữa tuần",
+                    "Thứ 5 — All-hands meeting",
+                    "Thứ 6 — Tổng kết tuần"
+                ],
+                correct: 2,
+                explanation: "Thứ 5 BẮT BUỘC lên văn phòng vì đây là ngày all-hands meeting. Dù WFH thì Thứ 5 vẫn phải có mặt!"
+            },
+            {
+                category: "Đi trễ",
+                question: "Đi trễ từ 15 đến 30 phút sẽ bị phạt bao nhiêu tiền?",
+                answers: [
+                    "Không bị phạt, chỉ nhắc nhở",
+                    "Trừ 30,000 VNĐ",
+                    "Trừ 50,000 VNĐ",
+                    "Trừ 100,000 VNĐ"
+                ],
+                correct: 2,
+                explanation: "Đi trễ 15-30 phút bị trừ 50,000 VNĐ. Dưới 15 phút chỉ nhắc nhở, trên 30 phút tính nghỉ nửa ngày luôn!"
+            },
+            {
+                category: "Đi trễ",
+                question: "Đi trễ bao nhiêu lần trong tháng sẽ bị cảnh cáo bằng văn bản?",
+                answers: [
+                    "2 lần",
+                    "3 lần",
+                    "4 lần",
+                    "5 lần"
+                ],
+                correct: 1,
+                explanation: "Đi trễ 3 lần/tháng sẽ bị cảnh cáo bằng văn bản. Cố gắng đúng giờ nha team!"
+            },
+            {
+                category: "Nghỉ phép",
+                question: "Nhân viên chính thức được bao nhiêu ngày phép năm?",
+                answers: [
+                    "10 ngày/năm",
+                    "12 ngày/năm",
+                    "14 ngày/năm",
+                    "15 ngày/năm"
+                ],
+                correct: 1,
+                explanation: "Phép năm là 12 ngày/năm, áp dụng sau thời gian thử việc. Hãy plan nghỉ phép hợp lý nhé!"
+            },
+            {
+                category: "Nghỉ phép",
+                question: "Nghỉ đột xuất phải báo trước ít nhất bao lâu?",
+                answers: [
+                    "30 phút",
+                    "1 tiếng",
+                    "2 tiếng",
+                    "Nửa ngày"
+                ],
+                correct: 2,
+                explanation: "Nghỉ đột xuất phải báo trước ít nhất 2 tiếng và phải gọi điện cho quản lý trực tiếp, không chỉ nhắn tin!"
+            },
+            {
+                category: "Làm thêm giờ",
+                question: "OT (làm thêm giờ) tối đa bao nhiêu tiếng mỗi tháng?",
+                answers: [
+                    "20 tiếng/tháng",
+                    "30 tiếng/tháng",
+                    "40 tiếng/tháng",
+                    "Không giới hạn"
+                ],
+                correct: 2,
+                explanation: "OT tối đa 40 tiếng/tháng và phải được PM/quản lý approve TRƯỚC khi làm. Không tự ý OT nhé!"
+            },
+            {
+                category: "Làm thêm giờ",
+                question: "Hệ số lương OT vào ngày cuối tuần là bao nhiêu?",
+                answers: [
+                    "x1.5",
+                    "x2.0",
+                    "x2.5",
+                    "x3.0"
+                ],
+                correct: 1,
+                explanation: "OT cuối tuần: x2.0. Ngày thường x1.5, ngày lễ x3.0. Nhớ thứ tự: 1.5 → 2.0 → 3.0!"
+            },
+            {
+                category: "Làm thêm giờ",
+                question: "OT vào ngày lễ được trả hệ số bao nhiêu?",
+                answers: [
+                    "x2.0",
+                    "x2.5",
+                    "x3.0",
+                    "x4.0"
+                ],
+                correct: 2,
+                explanation: "OT ngày lễ được trả hệ số x3.0 — mức cao nhất! Nhưng nhớ phải được quản lý approve trước nhé."
+            },
+            {
+                category: "Bảo mật",
+                question: "Điều nào sau đây ĐÚNG về quy định bảo mật?",
+                answers: [
+                    "Có thể dùng email cá nhân nếu cần gấp",
+                    "Có thể cài phần mềm miễn phí thoải mái",
+                    "KHÔNG chia sẻ code/tài liệu dự án ra bên ngoài",
+                    "USB cá nhân dùng tự do không cần xin phép"
+                ],
+                correct: 2,
+                explanation: "KHÔNG chia sẻ code/tài liệu dự án ra ngoài, KHÔNG dùng email cá nhân, KHÔNG tự ý cài phần mềm, USB phải được IT approve. Vi phạm có thể bị sa thải!"
+            },
+            {
+                category: "Bảo mật",
+                question: "Muốn dùng USB/thiết bị ngoài trên máy công ty, phải làm gì?",
+                answers: [
+                    "Cứ dùng tự do, không cần xin phép",
+                    "Xin phép quản lý trực tiếp",
+                    "Được IT approve trước",
+                    "Đăng ký qua HR"
+                ],
+                correct: 2,
+                explanation: "USB và thiết bị ngoài phải được team IT approve trước khi sử dụng. Đây là quy định bảo mật nghiêm ngặt!"
+            },
+            {
+                category: "Quy tắc 4S",
+                question: "\"Sàng lọc\" (Seiri) trong quy tắc 4S có nghĩa là gì?",
+                answers: [
+                    "Sắp xếp đồ gọn gàng, dễ tìm",
+                    "Giữ bàn làm việc sạch sẽ",
+                    "Loại bỏ đồ không cần thiết",
+                    "Duy trì thói quen tốt"
+                ],
+                correct: 2,
+                explanation: "Sàng lọc (Seiri/整理) = Loại bỏ đồ không cần thiết. Đây là bước đầu tiên của quy tắc 4S — chỉ giữ lại những gì cần!"
+            },
+            {
+                category: "Quy tắc 4S",
+                question: "Quy tắc 4S tại 10KN gồm những chữ S nào?",
+                answers: [
+                    "Sáng tạo, Sắp xếp, Sạch sẽ, Siêng năng",
+                    "Sàng lọc, Sắp xếp, Sạch sẽ, Săn sóc",
+                    "Sàng lọc, Sáng tạo, Sạch sẽ, Siêng năng",
+                    "Sắp xếp, Sạch sẽ, Săn sóc, Sáng tạo"
+                ],
+                correct: 1,
+                explanation: "4S = Sàng lọc (Seiri), Sắp xếp (Seiton), Sạch sẽ (Seiso), Săn sóc (Seiketsu). Lấy cảm hứng từ phương pháp 5S Nhật Bản!"
+            },
+            {
+                category: "Thanh toán lương",
+                question: "Lương được thanh toán vào ngày nào hàng tháng?",
+                answers: [
+                    "Ngày 5 hàng tháng",
+                    "Ngày 10 hàng tháng",
+                    "Ngày 15 hàng tháng",
+                    "Ngày cuối tháng"
+                ],
+                correct: 1,
+                explanation: "Lương được trả vào ngày 10 hàng tháng. Nếu trùng Thứ 7/Chủ Nhật thì sẽ trả trước vào ngày Thứ 6. Chuyển khoản ngân hàng và bảng lương gửi qua email công ty."
+            }
+        ];
+
+        // ===== GAME STATE =====
+        let currentQuestion = 0;
+        let score = 0;
+        let streak = 0;
+        let bestStreak = 0;
+        let correctAnswers = 0;
+        let wrongAnswers = 0;
+        let timer = null;
+        let timeLeft = 20;
+        let playerName = '';
+        let answered = false;
+        let reviewData = [];
+        let shuffledQuestions = [];
+
+        // ===== INIT BACKGROUND =====
+        function initBackground() {
+            const bg = document.getElementById('bgAnimation');
+            const colors = ['#e94560', '#f5a623', '#2d9cdb', '#26d07c', '#9b59b6'];
+            for (let i = 0; i < 20; i++) {
+                const bubble = document.createElement('div');
+                bubble.classList.add('bubble');
+                const size = Math.random() * 60 + 20;
+                bubble.style.width = size + 'px';
+                bubble.style.height = size + 'px';
+                bubble.style.left = Math.random() * 100 + '%';
+                bubble.style.background = colors[Math.floor(Math.random() * colors.length)];
+                bubble.style.animationDuration = (Math.random() * 15 + 10) + 's';
+                bubble.style.animationDelay = (Math.random() * 10) + 's';
+                bg.appendChild(bubble);
+            }
+        }
+
+        // ===== SHUFFLE ARRAY =====
+        function shuffleArray(arr) {
+            const shuffled = [...arr];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        // ===== START QUIZ =====
+        function startQuiz() {
+            playerName = document.getElementById('playerName').value.trim() || 'Player';
+            document.getElementById('playerNameDisplay').textContent = playerName;
+
+            shuffledQuestions = shuffleArray(questions);
+            currentQuestion = 0;
+            score = 0;
+            streak = 0;
+            bestStreak = 0;
+            correctAnswers = 0;
+            wrongAnswers = 0;
+            reviewData = [];
+
+            switchScreen('welcomeScreen', 'quizScreen');
+            loadQuestion();
+        }
+
+        // ===== SWITCH SCREEN =====
+        function switchScreen(from, to) {
+            document.getElementById(from).classList.remove('active');
+            const target = document.getElementById(to);
+            target.classList.remove('active');
+            void target.offsetWidth;
+            target.classList.add('active');
+        }
+
+        // ===== LOAD QUESTION =====
+        function loadQuestion() {
+            answered = false;
+            timeLeft = 20;
+
+            const q = shuffledQuestions[currentQuestion];
+            document.getElementById('quizProgress').textContent = `Câu ${currentQuestion + 1}/${shuffledQuestions.length}`;
+            document.getElementById('quizScore').textContent = `⭐ ${score} điểm`;
+            document.getElementById('questionCategory').textContent = q.category;
+            document.getElementById('questionText').textContent = q.question;
+            document.getElementById('progressBar').style.width = ((currentQuestion) / shuffledQuestions.length * 100) + '%';
+
+            // Hide explanation & next
+            document.getElementById('explanationBox').classList.remove('show');
+            document.getElementById('nextBtn').classList.remove('show');
+
+            // Show/hide streak
+            const streakBadge = document.getElementById('streakBadge');
+            if (streak >= 2) {
+                streakBadge.classList.add('show');
+                document.getElementById('streakText').textContent = `🔥 ${streak} câu liên tiếp! Bonus x${Math.min(streak, 5)}`;
+            } else {
+                streakBadge.classList.remove('show');
+            }
+
+            // Build answers
+            const icons = ['▲', '◆', '●', '■'];
+            const grid = document.getElementById('answersGrid');
+            grid.innerHTML = '';
+            q.answers.forEach((answer, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.innerHTML = `<span class="answer-icon">${icons[i]}</span><span>${answer}</span>`;
+                btn.onclick = () => selectAnswer(i);
+                grid.appendChild(btn);
+            });
+
+            // Reset timer
+            startTimer();
+        }
+
+        // ===== TIMER =====
+        function startTimer() {
+            const timerText = document.getElementById('timerText');
+            const timerProgress = document.getElementById('timerProgress');
+            const timerCircle = document.getElementById('timerCircle');
+            const circumference = 2 * Math.PI * 45; // 283
+
+            timerText.textContent = timeLeft;
+            timerProgress.style.strokeDashoffset = '0';
+            timerCircle.classList.remove('timer-warning', 'timer-danger');
+            timerProgress.style.stroke = 'var(--green)';
+
+            clearInterval(timer);
+            timer = setInterval(() => {
+                timeLeft--;
+                timerText.textContent = timeLeft;
+
+                const progress = (1 - timeLeft / 20) * circumference;
+                timerProgress.style.strokeDashoffset = progress;
+
+                if (timeLeft <= 5) {
+                    timerCircle.classList.add('timer-warning', 'timer-danger');
+                } else if (timeLeft <= 10) {
+                    timerProgress.style.stroke = 'var(--gold)';
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    timeUp();
+                }
+            }, 1000);
+        }
+
+        function timeUp() {
+            if (answered) return;
+            answered = true;
+
+            const q = shuffledQuestions[currentQuestion];
+            const buttons = document.querySelectorAll('.answer-btn');
+
+            buttons.forEach((btn, i) => {
+                btn.classList.add('disabled');
+                if (i === q.correct) {
+                    btn.classList.add('correct');
+                } else {
+                    btn.classList.add('dim');
+                }
+            });
+
+            streak = 0;
+            wrongAnswers++;
+
+            reviewData.push({
+                question: q.question,
+                yourAnswer: 'Hết giờ ⏰',
+                correctAnswer: q.answers[q.correct],
+                isCorrect: false,
+                isTimeout: true
+            });
+
+            showExplanation(false, q.explanation, true);
+        }
+
+        // ===== SELECT ANSWER =====
+        function selectAnswer(index) {
+            if (answered) return;
+            answered = true;
+            clearInterval(timer);
+
+            const q = shuffledQuestions[currentQuestion];
+            const isCorrect = index === q.correct;
+            const buttons = document.querySelectorAll('.answer-btn');
+
+            buttons.forEach((btn, i) => {
+                btn.classList.add('disabled');
+                if (i === q.correct) {
+                    btn.classList.add('correct');
+                } else if (i === index && !isCorrect) {
+                    btn.classList.add('wrong');
+                } else {
+                    btn.classList.add('dim');
+                }
+            });
+
+            if (isCorrect) {
+                const timeBonus = timeLeft * 5;
+                const streakMultiplier = Math.min(streak + 1, 5);
+                const points = (100 + timeBonus) * streakMultiplier;
+                score += points;
+                streak++;
+                correctAnswers++;
+                if (streak > bestStreak) bestStreak = streak;
+
+                showPointsPopup(`+${points}`);
+                if (streak >= 3) createConfetti(30);
+            } else {
+                streak = 0;
+                wrongAnswers++;
+            }
+
+            reviewData.push({
+                question: q.question,
+                yourAnswer: q.answers[index],
+                correctAnswer: q.answers[q.correct],
+                isCorrect: isCorrect,
+                isTimeout: false
+            });
+
+            document.getElementById('quizScore').textContent = `⭐ ${score} điểm`;
+            showExplanation(isCorrect, q.explanation);
+        }
+
+        // ===== SHOW EXPLANATION =====
+        function showExplanation(isCorrect, text, isTimeout = false) {
+            const box = document.getElementById('explanationBox');
+            const header = document.getElementById('explanationHeader');
+            const expText = document.getElementById('explanationText');
+
+            box.className = 'explanation-box show ' + (isCorrect ? 'correct-exp' : 'wrong-exp');
+            header.className = 'explanation-header ' + (isCorrect ? 'correct-h' : 'wrong-h');
+
+            if (isTimeout) {
+                header.textContent = '⏰ Hết giờ rồi!';
+            } else if (isCorrect) {
+                const praises = ['Chính xác! 🎉', 'Đúng rồi! 💪', 'Tuyệt vời! 🌟', 'Xuất sắc! 🏆', 'Chuẩn luôn! ✨'];
+                header.textContent = praises[Math.floor(Math.random() * praises.length)];
+            } else {
+                const oops = ['Sai rồi! 😅', 'Chưa đúng! 🤔', 'Hơi lệch tí! 😬', 'Oops! 😯'];
+                header.textContent = oops[Math.floor(Math.random() * oops.length)];
+            }
+
+            expText.textContent = text;
+
+            const nextBtn = document.getElementById('nextBtn');
+            nextBtn.classList.add('show');
+            nextBtn.textContent = currentQuestion < shuffledQuestions.length - 1 ? 'CÂU TIẾP THEO →' : 'XEM KẾT QUẢ 🏆';
+        }
+
+        // ===== NEXT QUESTION =====
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion >= shuffledQuestions.length) {
+                showResults();
+            } else {
+                const quizScreen = document.getElementById('quizScreen');
+                quizScreen.classList.remove('active');
+                void quizScreen.offsetWidth;
+                quizScreen.classList.add('active');
+                loadQuestion();
+            }
+        }
+
+        // ===== SHOW RESULTS =====
+        function showResults() {
+            switchScreen('quizScreen', 'resultScreen');
+
+            const percentage = Math.round((correctAnswers / shuffledQuestions.length) * 100);
+            document.getElementById('finalScore').textContent = score.toLocaleString();
+            document.getElementById('correctCount').textContent = correctAnswers;
+            document.getElementById('wrongCount').textContent = wrongAnswers;
+            document.getElementById('bestStreak').textContent = bestStreak;
+
+            let emoji, title, message;
+            if (percentage === 100) {
+                emoji = '👑';
+                title = 'HOÀN HẢO!';
+                message = `${playerName} ơi, bạn là chuyên gia nội quy 10KN! Không ai qua được bạn đâu! Bạn nắm rõ từng quy định — xứng đáng là tấm gương sáng cho cả team IC! 🌟`;
+                createConfetti(100);
+            } else if (percentage >= 80) {
+                emoji = '🏆';
+                title = 'Xuất Sắc!';
+                message = `Tuyệt vời ${playerName}! Bạn nắm rất rõ nội quy công ty. Chỉ cần ôn lại vài điểm nhỏ nữa là perfect! Keep it up! 💪`;
+                createConfetti(50);
+            } else if (percentage >= 60) {
+                emoji = '💪';
+                title = 'Khá Tốt!';
+                message = `${playerName} đã nắm được phần lớn nội quy. Hãy đọc lại những phần còn thiếu để trở thành chuyên gia nội quy nhé!`;
+            } else if (percentage >= 40) {
+                emoji = '📚';
+                title = 'Cần Cố Gắng Thêm!';
+                message = `${playerName} ơi, cần ôn lại nội quy nhiều hơn nha! Đọc kỹ tài liệu nội quy và thử lại — bạn sẽ làm tốt hơn! 💪`;
+            } else {
+                emoji = '😅';
+                title = 'Ôi...';
+                message = `Đừng buồn ${playerName}! Hãy đọc lại nội quy công ty 10KN và chơi lại nhé. Lần sau sẽ tốt hơn nhiều! Nội quy có trên Slack channel #hr-policies.`;
+            }
+
+            document.getElementById('resultEmoji').textContent = emoji;
+            document.getElementById('resultTitle').textContent = title;
+            document.getElementById('resultSubtitle').textContent = `${playerName} — ${correctAnswers}/${shuffledQuestions.length} câu đúng (${percentage}%)`;
+            document.getElementById('resultMessage').textContent = message;
+
+            // Build review
+            const reviewList = document.getElementById('reviewList');
+            reviewList.innerHTML = '';
+            reviewData.forEach((r, i) => {
+                const cls = r.isTimeout ? 'review-timeout' : (r.isCorrect ? 'review-correct' : 'review-wrong');
+                const icon = r.isTimeout ? '⏰' : (r.isCorrect ? '✅' : '❌');
+                const div = document.createElement('div');
+                div.className = `review-item ${cls}`;
+                div.innerHTML = `
+                    <div class="review-q">${icon} Câu ${i + 1}: ${r.question}</div>
+                    <div class="review-a">
+                        ${r.isCorrect ? '' : `Bạn chọn: <span class="your-answer">${r.yourAnswer}</span> · `}
+                        Đáp án: <span class="correct-answer">${r.correctAnswer}</span>
+                    </div>
+                `;
+                reviewList.appendChild(div);
+            });
+        }
+
+        // ===== RESTART =====
+        function restartQuiz() {
+            switchScreen('resultScreen', 'welcomeScreen');
+            document.getElementById('playerName').value = playerName;
+        }
+
+        // ===== CONFETTI =====
+        function createConfetti(count) {
+            const container = document.getElementById('confettiContainer');
+            const colors = ['#e94560', '#f5a623', '#2d9cdb', '#26d07c', '#9b59b6', '#f39c12', '#e21b3c', '#1368ce'];
+            for (let i = 0; i < count; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.width = (Math.random() * 10 + 5) + 'px';
+                confetti.style.height = (Math.random() * 10 + 5) + 'px';
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                confetti.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+                confetti.style.animationDelay = (Math.random() * 1) + 's';
+                container.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 4000);
+            }
+        }
+
+        // ===== POINTS POPUP =====
+        function showPointsPopup(text) {
+            const popup = document.createElement('div');
+            popup.className = 'points-popup';
+            popup.textContent = text;
+            document.body.appendChild(popup);
+            setTimeout(() => popup.remove(), 1200);
+        }
+
+        // ===== KEYBOARD SUPPORT =====
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                if (document.getElementById('welcomeScreen').classList.contains('active')) {
+                    startQuiz();
+                } else if (document.getElementById('nextBtn').classList.contains('show')) {
+                    nextQuestion();
+                }
+            }
+
+            // Number keys 1-4 for answer selection
+            if (!answered && document.getElementById('quizScreen').classList.contains('active')) {
+                const num = parseInt(e.key);
+                if (num >= 1 && num <= 4) {
+                    selectAnswer(num - 1);
+                }
+            }
+        });
+
+        // ===== INIT =====
+        initBackground();
+    </script>
+</body>
+</html>

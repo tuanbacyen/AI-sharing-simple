@@ -1,33 +1,69 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
-<head>
-<meta charset="utf-8">
-<title>10KN - Team Dashboard</title>
-<style>
-body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background: #f5f5f5; }
-.header { background: #FF6B35; color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
-.header h1 { margin: 0; }
-.card { background: white; border-radius: 8px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-.card h3 { margin-top: 0; color: #333; }
-.status { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 14px; font-weight: bold; }
-.status.active { background: #d4edda; color: #155724; }
-.status.review { background: #fff3cd; color: #856404; }
-</style>
-</head>
-<body>
-<div class="header">
-<h1>10KN Dashboard</h1>
-<p>Sprint 24 - Ecbo Project</p>
-</div>
-<div class="card">
-<h3>BACKLOG-835: Fix Firefox Google Login</h3>
-<span class="status active">Development</span>
-<p>OAuth session cookie not being set in Firefox due to SameSite policy.</p>
-</div>
-<div class="card">
-<h3>BACKLOG-840: Add QR code scanner</h3>
-<span class="status review">Code Review</span>
-<p>Implement QR scanning for luggage pickup flow.</p>
-</div>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>10KN - Team Dashboard</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 20px;
+        background: #f5f5f5;
+      }
+      .header {
+        background: #ff6b35;
+        color: white;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+      }
+      .header h1 {
+        margin: 0;
+      }
+      .card {
+        background: white;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 12px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+      .card h3 {
+        margin-top: 0;
+        color: #333;
+      }
+      .status {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: bold;
+      }
+      .status.active {
+        background: #d4edda;
+        color: #155724;
+      }
+      .status.review {
+        background: #fff3cd;
+        color: #856404;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <h1>10KN Dashboard</h1>
+      <p>Sprint 24 - Ecbo Project</p>
+    </div>
+    <div class="card">
+      <h3>BACKLOG-835: Fix Firefox Google Login</h3>
+      <span class="status active">Development</span>
+      <p>
+        OAuth session cookie not being set in Firefox due to SameSite policy.
+      </p>
+    </div>
+    <div class="card">
+      <h3>BACKLOG-840: Add QR code scanner</h3>
+      <span class="status review">Code Review</span>
+      <p>Implement QR scanning for luggage pickup flow.</p>
+    </div>
+  </body>
 </html>
